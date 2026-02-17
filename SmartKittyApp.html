@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <title>Smart Kitty App</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- React + Babel (no build step needed) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Sora', sans-serif; background: #0f172a; color: #f1f5f9; overflow-x: hidden; }
+    #root { min-height: 100vh; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #059669; border-radius: 2px; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+    @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    .fade-in { animation: fadeIn .4s ease forwards; }
+    .glass { background:rgba(30,41,59,.9); backdrop-filter:blur(14px); border:1px solid rgba(5,150,105,.18); }
+    .card { background:linear-gradient(135deg,#1e293b,#162032); border:1px solid rgba(5,150,105,.2); border-radius:16px; padding:22px; transition:all .3s; }
+    .card:hover { border-color:rgba(5,150,105,.45); transform:translateY(-2px); box-shadow:0 8px 28px rgba(5,150,105,.12); }
+    .btn-p { background:linear-gradient(135deg,#059669,#047857); color:#fff; border:none; border-radius:10px; padding:10px 20px; font-family:'Sora',sans-serif; font-weight:600; font-size:14px; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+    .btn-p:hover { background:linear-gradient(135deg,#10b981,#059669); transform:translateY(-1px); box-shadow:0 4px 16px rgba(5,150,105,.38); }
+    .btn-p:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+    .btn-g { background:transparent; color:#94a3b8; border:1px solid rgba(148,163,184,.2); border-radius:10px; padding:10px 18px; font-family:'Sora',sans-serif; font-weight:500; font-size:14px; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+    .btn-g:hover { border-color:rgba(5,150,105,.5); color:#10b981; }
+    .btn-gold { background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; border-radius:10px; padding:10px 20px; font-family:'Sora',sans-serif; font-weight:700; font-size:14px; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+    .btn-gold:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(245,158,11,.38); }
+    .inp { background:rgba(15,23,42,.8); border:1px solid rgba(5,150,105,.2); border-radius:10px; padding:11px 15px; color:#f1f5f9; font-family:'Sora',sans-serif; font-size:14px; width:100%; outline:none; transition:all .2s; }
+    .inp:focus { border-color:#059669; box-shadow:0 0 0 3px rgba(5,150,105,.1); }
+    .inp::placeholder { color:#475569; }
+    .sel { background:rgba(15,23,42,.8); border:1px solid rgba(5,150,105,.2); border-radius:10px; padding:11px 15px; color:#f1f5f9; font-family:'Sora',sans-serif; font-size:14px; width:100%; outline:none; transition:all .2s; cursor:pointer; }
+    .sel:focus { border-color:#059669; }
+    .na { display:flex; align-items:center; gap:11px; padding:11px 14px; border-radius:12px; cursor:pointer; transition:all .2s; color:#94a3b8; font-weight:500; font-size:14px; border:1px solid transparent; margin-bottom:3px; }
+    .na:hover { background:rgba(5,150,105,.08); color:#10b981; }
+    .na.act { background:rgba(5,150,105,.15); color:#10b981; border-color:rgba(5,150,105,.28); }
+    .ba { background:rgba(5,150,105,.12); color:#10b981; border:1px solid rgba(5,150,105,.28); border-radius:20px; padding:2px 10px; font-size:11px; font-weight:700; }
+    .bs { background:rgba(239,68,68,.1); color:#ef4444; border:1px solid rgba(239,68,68,.28); border-radius:20px; padding:2px 10px; font-size:11px; font-weight:700; }
+    .bc { background:rgba(148,163,184,.1); color:#94a3b8; border:1px solid rgba(148,163,184,.2); border-radius:20px; padding:2px 10px; font-size:11px; font-weight:700; }
+    .tr:hover { background:rgba(5,150,105,.04); }
+    .mo { position:fixed; inset:0; background:rgba(0,0,0,.75); backdrop-filter:blur(5px); z-index:200; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .mb { background:linear-gradient(135deg,#1e293b,#162032); border:1px solid rgba(5,150,105,.32); border-radius:20px; padding:30px; width:100%; max-width:480px; animation:fadeIn .3s; max-height:90vh; overflow-y:auto; }
+    .mono { font-family:'JetBrains Mono',monospace !important; }
+    .div { height:1px; background:rgba(5,150,105,.1); margin:14px 0; }
+    .pb { background:rgba(5,150,105,.08); border-radius:20px; overflow:hidden; height:5px; }
+    .pf { height:100%; background:linear-gradient(90deg,#059669,#10b981); border-radius:20px; transition:width .8s; }
+    .tab { padding:8px 16px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; border:1px solid transparent; transition:all .2s; font-family:'Sora',sans-serif; }
+    .tab.on { background:rgba(5,150,105,.15); color:#10b981; border-color:rgba(5,150,105,.3); }
+    .tab.off { color:#64748b; background:transparent; }
+    .tab.off:hover { color:#94a3b8; }
+    .chip { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+    .chip-g { background:rgba(5,150,105,.1); color:#10b981; border:1px solid rgba(5,150,105,.25); }
+    .chip-b { background:rgba(59,130,246,.1); color:#3b82f6; border:1px solid rgba(59,130,246,.25); }
+    .chip-y { background:rgba(245,158,11,.1); color:#f59e0b; border:1px solid rgba(245,158,11,.25); }
+    .toast { position:fixed; bottom:24px; right:24px; padding:13px 20px; border-radius:14px; font-size:14px; font-weight:600; box-shadow:0 8px 32px rgba(0,0,0,.3); z-index:999; animation:fadeIn .3s; display:flex; align-items:center; gap:10px; color:#fff; max-width:340px; }
+    .codeblock { background:#0d1117; border:1px solid rgba(5,150,105,.3); border-left:4px solid #059669; border-radius:10px; padding:16px 20px; font-family:'JetBrains Mono',monospace; font-size:12px; color:#d1fae5; line-height:1.7; overflow-x:auto; white-space:pre; }
+    table { width:100%; border-collapse:collapse; }
+    th { padding:12px 14px; font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.06em; text-align:left; border-bottom:1px solid rgba(5,150,105,.14); }
+    td { padding:11px 14px; border-bottom:1px solid rgba(5,150,105,.06); }
+    @media(max-width:768px) {
+      .sidebar-text { display:none !important; }
+      .main-grid { grid-template-columns:1fr !important; }
+      .stat-grid { grid-template-columns:1fr 1fr !important; }
+      .form-grid { grid-template-columns:1fr !important; }
+      .group-grid { grid-template-columns:1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // ── Helpers ────────────────────────────────────────────────────────────────
+    const fmt = n => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
+    const fmtD = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+    const today = () => new Date().toISOString().split('T')[0];
+
+    // ── Seed Data ──────────────────────────────────────────────────────────────
+    const GROUPS = [
+      {id:'g1',group_name:'Gold Kitty A',kitty_amount:50000,emi_amount:1000,start_date:'2024-01-01',total_months:50,draw_week:2,draw_day:'Sunday',scheme_type:'Gold Scheme',status:'Active',members_count:50},
+      {id:'g2',group_name:'Silver Kitty B',kitty_amount:25000,emi_amount:500,start_date:'2024-03-01',total_months:25,draw_week:1,draw_day:'Saturday',scheme_type:'Silver Scheme',status:'Active',members_count:25},
+      {id:'g3',group_name:'Premium Gold',kitty_amount:100000,emi_amount:2000,start_date:'2023-06-01',total_months:50,draw_week:3,draw_day:'Sunday',scheme_type:'Gold Scheme',status:'Closed',members_count:50},
+    ];
+    const MEMBERS = [
+      {id:'m1',member_name:'Rajesh Kumar',mobile:'9876543210',address:'MG Road, Pune',lucky_number:7,group_id:'g1',join_date:'2024-01-01',total_paid:15000,status:'Active'},
+      {id:'m2',member_name:'Priya Sharma',mobile:'9823456789',address:'FC Road, Pune',lucky_number:12,group_id:'g1',join_date:'2024-01-01',total_paid:12000,status:'Active'},
+      {id:'m3',member_name:'Amit Patel',mobile:'9012345678',address:'Kothrud, Pune',lucky_number:23,group_id:'g2',join_date:'2024-03-01',total_paid:3000,status:'Active'},
+      {id:'m4',member_name:'Sunita Desai',mobile:'9765432100',address:'Hadapsar, Pune',lucky_number:5,group_id:'g1',join_date:'2024-01-01',total_paid:0,status:'Stopped'},
+      {id:'m5',member_name:'Vikram Joshi',mobile:'9654321098',address:'Wakad, Pune',lucky_number:33,group_id:'g2',join_date:'2024-03-01',total_paid:2500,status:'Active'},
+    ];
+    const PAYMENTS = [
+      {id:'p1',receipt_no:'RCP001',member_id:'m1',group_id:'g1',month_number:1,amount:1000,payment_mode:'Cash',payment_date:'2024-01-07',remarks:''},
+      {id:'p2',receipt_no:'RCP002',member_id:'m2',group_id:'g1',month_number:1,amount:1000,payment_mode:'UPI',payment_date:'2024-01-08',remarks:'GPay'},
+      {id:'p3',receipt_no:'RCP003',member_id:'m1',group_id:'g1',month_number:2,amount:1000,payment_mode:'Cash',payment_date:'2024-02-06',remarks:''},
+      {id:'p4',receipt_no:'RCP004',member_id:'m3',group_id:'g2',month_number:1,amount:500,payment_mode:'UPI',payment_date:'2024-03-10',remarks:'PhonePe'},
+      {id:'p5',receipt_no:'RCP005',member_id:'m2',group_id:'g1',month_number:2,amount:1000,payment_mode:'Cash',payment_date:'2024-02-09',remarks:''},
+    ];
+    const DRAWS = [
+      {id:'d1',group_id:'g1',month_number:1,winner_member_id:'m2',prize_amount:50000,draw_date:'2024-01-14'},
+      {id:'d2',group_id:'g2',month_number:1,winner_member_id:'m3',prize_amount:25000,draw_date:'2024-03-16'},
+    ];
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // MAIN APP
+    // ═══════════════════════════════════════════════════════════════════════════
+    function App() {
+      const [screen, setScreen] = useState('login');
+      const [nav, setNav] = useState('dashboard');
+      const [sideOpen, setSideOpen] = useState(true);
+      const [groups, setGroups] = useState(GROUPS);
+      const [members, setMembers] = useState(MEMBERS);
+      const [payments, setPayments] = useState(PAYMENTS);
+      const [draws, setDraws] = useState(DRAWS);
+      const [modal, setModal] = useState(null);
+      const [toast, setToast] = useState(null);
+      const [user, setUser] = useState(null);
+      const [lf, setLf] = useState({mobile:'',otp:'',step:'mobile'});
+
+      const showToast = (msg, type='success') => { setToast({msg,type}); setTimeout(()=>setToast(null),3000); };
+
+      const gName = id => groups.find(g=>g.id===id)?.group_name||'—';
+      const mName = id => members.find(m=>m.id===id)?.member_name||'—';
+      const totalCol = payments.reduce((a,p)=>a+p.amount,0);
+      const thisMonth = payments.filter(p=>new Date(p.payment_date).getMonth()===new Date().getMonth());
+      const thisMonthTotal = thisMonth.reduce((a,p)=>a+p.amount,0);
+      const activeMembers = members.filter(m=>m.status==='Active').length;
+
+      // ── LOGIN ────────────────────────────────────────────────────────────────
+      if(screen==='login') return (
+        <div style={{minHeight:'100vh',background:'linear-gradient(140deg,#0f172a 0%,#0a1f12 60%,#0f172a 100%)',display:'flex',alignItems:'center',justifyContent:'center',padding:24}}>
+          <div style={{width:'100%',maxWidth:380}} className="fade-in">
+            <div style={{textAlign:'center',marginBottom:32}}>
+              <div style={{width:64,height:64,background:'linear-gradient(135deg,#059669,#047857)',borderRadius:18,display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:28,marginBottom:12,boxShadow:'0 8px 30px rgba(5,150,105,.3)'}}>◈</div>
+              <div style={{fontSize:22,fontWeight:800,color:'#f1f5f9',letterSpacing:'-0.5px'}}>SMART KITTY</div>
+              <div style={{fontSize:12,color:'#64748b',marginTop:3}}>Smart Solutions · Kitty Management</div>
+            </div>
+            <div style={{background:'linear-gradient(135deg,#1e293b,#162032)',border:'1px solid rgba(5,150,105,.25)',borderRadius:20,padding:28}}>
+              <div style={{fontSize:16,fontWeight:700,color:'#f1f5f9',marginBottom:4}}>Sign In</div>
+              <div style={{fontSize:12,color:'#64748b',marginBottom:20}}>Mobile OTP Login</div>
+              {lf.step==='mobile' ? <>
+                <label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Mobile Number</label>
+                <div style={{display:'flex',gap:8,marginBottom:14}}>
+                  <div style={{background:'rgba(15,23,42,.8)',border:'1px solid rgba(5,150,105,.2)',borderRadius:10,padding:'11px 14px',color:'#94a3b8',fontSize:14,fontWeight:600,flexShrink:0}}>+91</div>
+                  <input className="inp" type="tel" placeholder="10-digit mobile" maxLength={10} value={lf.mobile} onChange={e=>setLf(p=>({...p,mobile:e.target.value}))} />
+                </div>
+                <button className="btn-p" style={{width:'100%',justifyContent:'center',padding:13}} onClick={()=>{ if(lf.mobile.length===10) setLf(p=>({...p,step:'otp'})); else showToast('Enter valid 10-digit mobile','error'); }}>Send OTP →</button>
+              </> : <>
+                <div style={{background:'rgba(5,150,105,.06)',border:'1px solid rgba(5,150,105,.15)',borderRadius:10,padding:'10px 14px',marginBottom:14,fontSize:12,color:'#94a3b8'}}>OTP sent to +91 {lf.mobile}</div>
+                <input className="inp mono" type="text" placeholder="Enter OTP" maxLength={6} style={{fontSize:22,letterSpacing:12,textAlign:'center',marginBottom:8}} value={lf.otp} onChange={e=>setLf(p=>({...p,otp:e.target.value}))} />
+                <div style={{fontSize:11,color:'#10b981',marginBottom:14}}>💡 Demo OTP: 1234</div>
+                <div style={{display:'flex',gap:8}}>
+                  <button className="btn-g" style={{flex:1,justifyContent:'center'}} onClick={()=>setLf(p=>({...p,step:'mobile',otp:''}))}>← Back</button>
+                  <button className="btn-p" style={{flex:2,justifyContent:'center'}} onClick={()=>{ if(lf.otp==='1234'){setUser({mobile:lf.mobile,role:lf.mobile==='9999999999'?'member':'admin'});setScreen('app');showToast('Welcome back!');}else showToast('Wrong OTP. Use 1234','error'); }}>Verify ✓</button>
+                </div>
+              </>}
+              <div style={{marginTop:16,padding:'10px 14px',background:'rgba(5,150,105,.05)',borderRadius:10,border:'1px solid rgba(5,150,105,.12)'}}>
+                <div style={{fontSize:10,color:'#64748b',fontWeight:700,marginBottom:3}}>DEMO</div>
+                <div style={{fontSize:11,color:'#94a3b8'}}>Admin: any number + 1234 &nbsp;|&nbsp; Member: 9999999999 + 1234</div>
+              </div>
+            </div>
+          </div>
+          {toast && <div className="toast" style={{background:toast.type==='success'?'linear-gradient(135deg,#059669,#047857)':'linear-gradient(135deg,#ef4444,#dc2626)'}}>{toast.type==='success'?'✓':'⚠'} {toast.msg}</div>}
+        </div>
+      );
+
+      // ── MAIN LAYOUT ──────────────────────────────────────────────────────────
+      const navItems = [
+        {key:'dashboard',e:'⊞',label:'Dashboard'},
+        {key:'groups',e:'◈',label:'Kitty Groups'},
+        {key:'members',e:'◉',label:'Members'},
+        {key:'payment',e:'₹',label:'EMI Entry'},
+        {key:'draw',e:'★',label:'Draw'},
+        {key:'reports',e:'▦',label:'Reports'},
+        {key:'setup',e:'🔥',label:'Firebase Setup'},
+      ];
+
+      return (
+        <div style={{display:'flex',minHeight:'100vh',background:'#0f172a'}}>
+          {/* Sidebar */}
+          <div className="glass" style={{width:sideOpen?226:62,minHeight:'100vh',padding:'20px 10px',display:'flex',flexDirection:'column',transition:'width .3s',flexShrink:0,position:'sticky',top:0,height:'100vh',overflowY:'auto',overflowX:'hidden'}}>
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:26,overflow:'hidden',flexShrink:0}}>
+              <div style={{width:36,height:36,background:'linear-gradient(135deg,#059669,#047857)',borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:17,flexShrink:0,boxShadow:'0 4px 10px rgba(5,150,105,.28)'}}>◈</div>
+              {sideOpen && <div className="sidebar-text"><div style={{fontSize:13,fontWeight:800,color:'#f1f5f9',lineHeight:1}}>SMART KITTY</div><div style={{fontSize:10,color:'#64748b',marginTop:1}}>Kitty Management</div></div>}
+            </div>
+            <nav style={{flex:1}}>
+              {navItems.map(item=>(
+                <div key={item.key} className={`na ${nav===item.key?'act':''}`} style={{justifyContent:sideOpen?'flex-start':'center'}} onClick={()=>setNav(item.key)}>
+                  <span style={{fontSize:16,flexShrink:0}}>{item.e}</span>
+                  {sideOpen && <span className="sidebar-text">{item.label}</span>}
+                </div>
+              ))}
+            </nav>
+            <div>
+              <div className="div"/>
+              {sideOpen && user && <div style={{display:'flex',alignItems:'center',gap:8,padding:'6px 4px',marginBottom:6}}>
+                <div style={{width:30,height:30,background:'rgba(5,150,105,.15)',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,color:'#10b981',flexShrink:0}}>◉</div>
+                <div className="sidebar-text"><div style={{fontSize:12,fontWeight:600,color:'#f1f5f9'}}>{user.role==='admin'?'Admin':'Member'}</div><div style={{fontSize:10,color:'#64748b'}}>{user.mobile}</div></div>
+              </div>}
+              <div className="na" onClick={()=>{setScreen('login');setUser(null);}} style={{justifyContent:sideOpen?'flex-start':'center'}}>
+                <span style={{fontSize:14}}>⇥</span>{sideOpen && <span className="sidebar-text">Logout</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* Toggle */}
+          <button onClick={()=>setSideOpen(p=>!p)} style={{position:'fixed',top:16,left:sideOpen?192:38,background:'rgba(5,150,105,.15)',border:'1px solid rgba(5,150,105,.3)',color:'#10b981',borderRadius:7,width:24,height:24,cursor:'pointer',fontSize:11,display:'flex',alignItems:'center',justifyContent:'center',transition:'left .3s',zIndex:50}}>
+            {sideOpen?'◁':'▷'}
+          </button>
+
+          {/* Content */}
+          <div style={{flex:1,padding:'26px 20px',overflowY:'auto',minWidth:0}}>
+            {nav==='dashboard' && <Dashboard groups={groups} members={members} payments={payments} draws={draws} setNav={setNav} thisMonthTotal={thisMonthTotal} totalCol={totalCol} activeMembers={activeMembers} gName={gName} mName={mName}/>}
+            {nav==='groups' && <Groups groups={groups} setGroups={setGroups} setModal={setModal} showToast={showToast}/>}
+            {nav==='members' && <Members members={members} setMembers={setMembers} groups={groups} setModal={setModal} showToast={showToast} gName={gName}/>}
+            {nav==='payment' && <Payment groups={groups} members={members} payments={payments} setPayments={setPayments} setMembers={setMembers} showToast={showToast} gName={gName} mName={mName}/>}
+            {nav==='draw' && <Draw groups={groups} members={members} draws={draws} setDraws={setDraws} gName={gName} mName={mName} showToast={showToast}/>}
+            {nav==='reports' && <Reports payments={payments} gName={gName} mName={mName} totalCol={totalCol} thisMonthTotal={thisMonthTotal} draws={draws}/>}
+            {nav==='setup' && <Setup/>}
+          </div>
+        </div>,
+        toast && <div className="toast" style={{background:toast.type==='success'?'linear-gradient(135deg,#059669,#047857)':'linear-gradient(135deg,#ef4444,#dc2626)'}}>{toast.type==='success'?'✓':'⚠'} {toast.msg}</div>,
+        modal && <div className="mo" onClick={e=>{if(e.target===e.currentTarget)setModal(null);}}>
+          {modal.type==='addGroup' && <AddGroupModal setGroups={setGroups} setModal={setModal} showToast={showToast}/>}
+          {modal.type==='addMember' && <AddMemberModal groups={groups} setMembers={setMembers} setModal={setModal} showToast={showToast}/>}
+          {modal.type==='ledger' && <LedgerModal member={modal.member} payments={payments} gName={gName} setModal={setModal}/>}
+        </div>
+      );
+    }
+
+    // ── DASHBOARD ──────────────────────────────────────────────────────────────
+    function Dashboard({groups,members,payments,draws,setNav,thisMonthTotal,totalCol,activeMembers,gName,mName}){
+      return <div className="fade-in">
+        <div style={{marginBottom:22}}><div style={{fontSize:22,fontWeight:800,color:'#f1f5f9'}}>Dashboard</div><div style={{fontSize:13,color:'#64748b',marginTop:3}}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>
+        <div className="stat-grid" style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:20}}>
+          {[['Active Members',activeMembers,'◉','#10b981','Across all groups'],['This Month',fmt(thisMonthTotal),'₹','#3b82f6',`${payments.filter(p=>new Date(p.payment_date).getMonth()===new Date().getMonth()).length} payments`],['Total Collection',fmt(totalCol),'◈','#f59e0b','All time'],[`Active Groups`,groups.filter(g=>g.status==='Active').length,'★','#8b5cf6','Running']].map(([l,v,ic,c,s],i)=>(
+            <div key={i} className="card" style={{position:'relative',overflow:'hidden'}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                <div><div style={{fontSize:10,color:'#64748b',fontWeight:700,textTransform:'uppercase',letterSpacing:'.05em',marginBottom:7}}>{l}</div><div style={{fontSize:24,fontWeight:800,color:'#f1f5f9',letterSpacing:'-1px'}}>{v}</div><div style={{fontSize:11,color:c,marginTop:3}}>{s}</div></div>
+                <div style={{width:38,height:38,background:`rgba(0,0,0,.15)`,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,color:c}}>{ic}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="main-grid" style={{display:'grid',gridTemplateColumns:'1fr 280px',gap:16}}>
+          <div className="card">
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}><div style={{fontSize:15,fontWeight:700,color:'#f1f5f9'}}>Recent Payments</div><button className="btn-g" style={{fontSize:12,padding:'6px 12px'}} onClick={()=>setNav('reports')}>View All →</button></div>
+            {payments.slice(-5).reverse().map(p=>(
+              <div key={p.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 0',borderBottom:'1px solid rgba(5,150,105,.07)'}}>
+                <div><div style={{fontSize:13,fontWeight:600,color:'#f1f5f9'}}>{mName(p.member_id)}</div><div style={{fontSize:11,color:'#64748b'}}>{gName(p.group_id)} · {fmtD(p.payment_date)}</div></div>
+                <div style={{textAlign:'right'}}><div style={{fontSize:14,fontWeight:700,color:'#10b981'}} className="mono">{fmt(p.amount)}</div><span className={p.payment_mode==='UPI'?'chip chip-b':'chip chip-g'} style={{fontSize:10,padding:'1px 7px'}}>{p.payment_mode}</span></div>
+              </div>
+            ))}
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:14}}>
+            <div className="card" style={{padding:18}}>
+              <div style={{fontSize:13,fontWeight:700,color:'#f1f5f9',marginBottom:12}}>Quick Actions</div>
+              {[['₹','New Payment','payment','#059669'],['◉','Add Member','members','#3b82f6'],['★','Run Draw','draw','#f59e0b'],['🔥','Firebase Setup','setup','#ef4444']].map(([e,l,n,c])=>(
+                <button key={n} onClick={()=>setNav(n)} style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'9px 12px',background:'rgba(15,23,42,.5)',border:'1px solid rgba(5,150,105,.1)',borderRadius:9,cursor:'pointer',marginBottom:7,color:'#94a3b8',fontFamily:'Sora,sans-serif',fontSize:12,fontWeight:600,transition:'all .2s'}}>
+                  <span style={{color:c,fontSize:15}}>{e}</span>{l}
+                </button>
+              ))}
+            </div>
+            <div className="card" style={{padding:18}}>
+              <div style={{fontSize:13,fontWeight:700,color:'#f1f5f9',marginBottom:12}}>🏆 Recent Winners</div>
+              {draws.slice(-3).reverse().map(d=>(
+                <div key={d.id} style={{padding:'9px 0',borderBottom:'1px solid rgba(5,150,105,.07)'}}>
+                  <div style={{fontSize:13,fontWeight:700,color:'#f59e0b'}}>★ {mName(d.winner_member_id)}</div>
+                  <div style={{fontSize:11,color:'#64748b'}}>{gName(d.group_id)} · Month {d.month_number}</div>
+                  <div style={{fontSize:14,fontWeight:700,color:'#10b981'}} className="mono">{fmt(d.prize_amount)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>;
+    }
+
+    // ── GROUPS ─────────────────────────────────────────────────────────────────
+    function Groups({groups,setGroups,setModal,showToast}){
+      return <div className="fade-in">
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:22}}><div><div style={{fontSize:22,fontWeight:800,color:'#f1f5f9'}}>Kitty Groups</div><div style={{fontSize:13,color:'#64748b'}}>{groups.length} groups</div></div><button className="btn-p" onClick={()=>setModal({type:'addGroup'})}>+ Add Group</button></div>
+        <div className="group-grid" style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(290px,1fr))',gap:14}}>
+          {groups.map(g=>(
+            <div key={g.id} className="card">
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:14}}><div><div style={{fontSize:15,fontWeight:700,color:'#f1f5f9'}}>{g.group_name}</div><div style={{fontSize:11,color:'#64748b'}}>{g.scheme_type}</div></div><span className={g.status==='Active'?'ba':'bc'}>{g.status}</span></div>
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:9,marginBottom:12}}>
+                {[['Kitty',fmt(g.kitty_amount),'#10b981'],['EMI',fmt(g.emi_amount),'#3b82f6'],['Months',g.total_months,'#f59e0b'],['Draw Day',g.draw_day,'#8b5cf6']].map(([l,v,c])=>(
+                  <div key={l} style={{background:'rgba(15,23,42,.5)',borderRadius:9,padding:'9px 11px'}}><div style={{fontSize:10,color:'#64748b',fontWeight:700,marginBottom:3}}>{l}</div><div style={{fontSize:13,fontWeight:700,color:c}} className="mono">{v}</div></div>
+                ))}
+              </div>
+              <div className="pb" style={{marginBottom:8}}><div className="pf" style={{width:`${(g.members_count/g.total_months)*100}%`}}/></div>
+              <div style={{fontSize:11,color:'#64748b',marginBottom:12}}>{g.members_count}/{g.total_months} members</div>
+              <div style={{display:'flex',gap:8}}>
+                <button className="btn-g" style={{flex:1,justifyContent:'center',fontSize:12,padding:8}}>✎ Edit</button>
+                <button className="btn-g" style={{flex:1,justifyContent:'center',fontSize:12,padding:8}} onClick={()=>{if(g.status==='Active'){setGroups(gs=>gs.map(x=>x.id===g.id?{...x,status:'Closed'}:x));showToast('Group closed');}}}>
+                  {g.status==='Active'?'✕ Close':'Closed'}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>;
+    }
+
+    // ── MEMBERS ────────────────────────────────────────────────────────────────
+    function Members({members,setMembers,groups,setModal,showToast,gName}){
+      const [search,setSearch]=useState('');
+      const filtered=members.filter(m=>m.member_name.toLowerCase().includes(search.toLowerCase())||m.mobile.includes(search));
+      return <div className="fade-in">
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:22}}><div><div style={{fontSize:22,fontWeight:800,color:'#f1f5f9'}}>Members</div><div style={{fontSize:13,color:'#64748b'}}>{members.length} total · {members.filter(m=>m.status==='Active').length} active</div></div><button className="btn-p" onClick={()=>setModal({type:'addMember'})}>+ Add Member</button></div>
+        <div className="card" style={{padding:0,overflow:'hidden'}}>
+          <div style={{padding:'13px 16px',borderBottom:'1px solid rgba(5,150,105,.1)'}}><input className="inp" placeholder="⌕ Search by name or mobile..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
+          <div style={{overflowX:'auto'}}>
+            <table>
+              <thead><tr>{['#','Member','Mobile','Group','Paid','Status',''].map(h=><th key={h}>{h}</th>)}</tr></thead>
+              <tbody>
+                {filtered.map(m=>(
+                  <tr key={m.id} className="tr">
+                    <td><span style={{background:'rgba(5,150,105,.1)',color:'#10b981',border:'1px solid rgba(5,150,105,.28)',borderRadius:7,padding:'3px 9px',fontSize:12,fontWeight:700}} className="mono">#{m.lucky_number}</span></td>
+                    <td><div style={{fontSize:13,fontWeight:600,color:'#f1f5f9'}}>{m.member_name}</div><div style={{fontSize:11,color:'#64748b'}}>📍 {m.address}</div></td>
+                    <td style={{fontSize:12,color:'#94a3b8'}} className="mono">{m.mobile}</td>
+                    <td style={{fontSize:12,color:'#94a3b8'}}>{gName(m.group_id)}</td>
+                    <td style={{fontSize:13,fontWeight:700,color:'#10b981'}} className="mono">{fmt(m.total_paid)}</td>
+                    <td><span className={m.status==='Active'?'ba':'bs'}>{m.status}</span></td>
+                    <td><div style={{display:'flex',gap:6}}>
+                      <button className="btn-g" style={{padding:'5px 10px',fontSize:11}} onClick={()=>setModal({type:'ledger',member:m})}>Ledger</button>
+                      {m.status==='Active'&&<button style={{padding:'5px 10px',fontSize:11,background:'rgba(239,68,68,.08)',color:'#ef4444',border:'1px solid rgba(239,68,68,.25)',borderRadius:8,cursor:'pointer',fontFamily:'Sora,sans-serif',fontWeight:600}} onClick={()=>{setMembers(ms=>ms.map(x=>x.id===m.id?{...x,status:'Stopped'}:x));showToast(`${m.member_name} stopped`);}}>Stop</button>}
+                    </div></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>;
+    }
+
+    // ── PAYMENT ────────────────────────────────────────────────────────────────
+    function Payment({groups,members,payments,setPayments,setMembers,showToast,gName,mName}){
+      const [f,setF]=useState({group_id:'',member_id:'',month_number:'',amount:'',payment_mode:'Cash',remarks:'',payment_date:today()});
+      const [saving,setSaving]=useState(false);
+      const fm=members.filter(m=>m.group_id===f.group_id&&m.status==='Active');
+      const sg=groups.find(g=>g.id===f.group_id);
+      const save=()=>{
+        if(!f.group_id||!f.member_id||!f.month_number||!f.amount){showToast('Fill all required fields','error');return;}
+        setSaving(true);
+        setTimeout(()=>{
+          const rn=`RCP${String(payments.length+1).padStart(3,'0')}`;
+          const np={...f,id:`p${Date.now()}`,receipt_no:rn,amount:Number(f.amount),month_number:Number(f.month_number)};
+          setPayments(p=>[...p,np]);
+          setMembers(ms=>ms.map(m=>m.id===f.member_id?{...m,total_paid:m.total_paid+Number(f.amount)}:m));
+          setSaving(false);
+          showToast(`Receipt ${rn} saved!`);
+          setF(x=>({...x,member_id:'',month_number:'',remarks:''}));
+        },600);
+      };
+      return <div className="fade-in" style={{maxWidth:640}}>
+        <div style={{marginBottom:22}}><div style={{fontSize:22,fontWeight:800,color:'#f1f5f9'}}>EMI Entry</div><div style={{fontSize:13,color:'#64748b'}}>Record monthly payment</div></div>
+        <div className="card">
+          <div className="form-grid" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:13}}>
+            <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Select Group *</label>
+              <select className="sel" value={f.group_id} onChange={e=>setF(x=>({...x,group_id:e.target.value,member_id:'',amount:groups.find(g=>g.id===e.target.value)?.emi_amount||''}))}>
+                <option value="">— Select Group —</option>{groups.filter(g=>g.status==='Active').map(g=><option key={g.id} value={g.id}>{g.group_name}</option>)}
+              </select>
+            </div>
+            <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Select Member *</label>
+              <select className="sel" value={f.member_id} onChange={e=>setF(x=>({...x,member_id:e.target.value}))}>
+                <option value="">— Select Member —</option>{fm.map(m=><option key={m.id} value={m.id}>#{m.lucky_number} — {m.member_name}</option>)}
+              </select>
+            </div>
+            <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Month No *</label><input className="inp" type="number" min="1" placeholder="e.g. 5" value={f.month_number} onChange={e=>setF(x=>({...x,month_number:e.target.value}))}/></div>
+            <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Amount ₹ *</label><input className="inp mono" type="number" placeholder="Auto from group" value={f.amount} onChange={e=>setF(x=>({...x,amount:e.target.value}))}/>{sg&&<div style={{fontSize:11,color:'#10b981',marginTop:4}}>EMI: ₹{sg.emi_amount}</div>}</div>
+            <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Payment Mode</label>
+              <div style={{display:'flex',gap:6}}>
+                {['Cash','UPI','Cheque'].map(m=><button key={m} onClick={()=>setF(x=>({...x,payment_mode:m}))} style={{flex:1,padding:'11px 0',borderRadius:9,border:`1px solid ${f.payment_mode===m?'#059669':'rgba(5,150,105,.2)'}`,background:f.payment_mode===m?'rgba(5,150,105,.15)':'rgba(15,23,42,.8)',color:f.payment_mode===m?'#10b981':'#64748b',fontWeight:600,fontSize:13,cursor:'pointer',fontFamily:'Sora,sans-serif',transition:'all .2s'}}>{m}</button>)}
+              </div>
+            </div>
+            <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Date</label><input className="inp" type="date" value={f.payment_date} onChange={e=>setF(x=>({...x,payment_date:e.target.value}))}/></div>
+            <div style={{gridColumn:'1/-1'}}><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Remarks</label><input className="inp" placeholder="Optional notes..." value={f.remarks} onChange={e=>setF(x=>({...x,remarks:e.target.value}))}/></div>
+          </div>
+          <div className="div"/>
+          <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
+            <button className="btn-g" onClick={()=>setF({group_id:'',member_id:'',month_number:'',amount:'',payment_mode:'Cash',remarks:'',payment_date:today()})}>↻ Reset</button>
+            <button className="btn-p" style={{minWidth:150,justifyContent:'center'}} onClick={save} disabled={saving}>{saving?'Saving...':'💾 Save Receipt'}</button>
+          </div>
+        </div>
+        <div className="card" style={{marginTop:16}}>
+          <div style={{fontSize:14,fontWeight:700,color:'#f1f5f9',marginBottom:14}}>Recent Receipts</div>
+          {payments.slice(-5).reverse().map(p=>(
+            <div key={p.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 0',borderBottom:'1px solid rgba(5,150,105,.07)'}}>
+              <div><span className="mono" style={{fontSize:11,color:'#64748b'}}>{p.receipt_no} · </span><span style={{fontSize:13,fontWeight:600,color:'#f1f5f9'}}>{mName(p.member_id)}</span><div style={{fontSize:11,color:'#64748b'}}>{gName(p.group_id)} · Month {p.month_number} · {fmtD(p.payment_date)}</div></div>
+              <div style={{textAlign:'right'}}><div style={{fontSize:14,fontWeight:700,color:'#10b981'}} className="mono">{fmt(p.amount)}</div><span className={p.payment_mode==='UPI'?'chip chip-b':'chip chip-g'} style={{fontSize:10,padding:'1px 7px'}}>{p.payment_mode}</span></div>
+            </div>
+          ))}
+        </div>
+      </div>;
+    }
+
+    // ── DRAW ───────────────────────────────────────────────────────────────────
+    function Draw({groups,members,draws,setDraws,gName,mName,showToast}){
+      const [f,setF]=useState({group_id:'',month_number:''});
+      const [spinning,setSpinning]=useState(false);
+      const [winner,setWinner]=useState(null);
+      const run=()=>{
+        if(!f.group_id||!f.month_number){showToast('Select group and month','error');return;}
+        const wonIds=draws.filter(d=>d.group_id===f.group_id).map(d=>d.winner_member_id);
+        const eligible=members.filter(m=>m.group_id===f.group_id&&m.status==='Active'&&!wonIds.includes(m.id));
+        if(!eligible.length){showToast('No eligible members','error');return;}
+        setSpinning(true);setWinner(null);
+        let i=0;
+        const iv=setInterval(()=>{
+          setWinner({...eligible[Math.floor(Math.random()*eligible.length)],preview:true});
+          if(++i>22){
+            clearInterval(iv);
+            const w=eligible[Math.floor(Math.random()*eligible.length)];
+            const grp=groups.find(g=>g.id===f.group_id);
+            setWinner({...w,draw:{id:`d${Date.now()}`,group_id:f.group_id,month_number:Number(f.month_number),winner_member_id:w.id,prize_amount:grp?.kitty_amount||0,draw_date:today()},preview:false});
+            setSpinning(false);
+          }
+        },100);
+      };
+      const confirm=()=>{setDraws(d=>[...d,winner.draw]);showToast(`🎉 ${winner.member_name} wins ${fmt(winner.draw.prize_amount)}!`);setWinner(null);setF({group_id:'',month_number:''});};
+      return <div className="fade-in" style={{maxWidth:640}}>
+        <div style={{marginBottom:22}}><div style={{fontSize:22,fontWeight:800,color:'#f1f5f9'}}>Draw Management</div><div style={{fontSize:13,color:'#64748b'}}>Admin-only · Lucky draw</div></div>
+        <div className="card">
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:13,marginBottom:18}}>
+            <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Select Group</label>
+              <select className="sel" value={f.group_id} onChange={e=>setF(x=>({...x,group_id:e.target.value}))}><option value="">— Select —</option>{groups.filter(g=>g.status==='Active').map(g=><option key={g.id} value={g.id}>{g.group_name}</option>)}</select>
+            </div>
+            <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:7}}>Month Number</label><input className="inp" type="number" min="1" placeholder="e.g. 3" value={f.month_number} onChange={e=>setF(x=>({...x,month_number:e.target.value}))}/></div>
+          </div>
+          {winner&&<div style={{textAlign:'center',padding:22,margin:'0 0 16px',background:winner.preview?'rgba(148,163,184,.04)':'rgba(245,158,11,.05)',border:`1px solid ${winner.preview?'rgba(148,163,184,.1)':'rgba(245,158,11,.25)'}`,borderRadius:14,boxShadow:!winner.preview?'0 0 40px rgba(245,158,11,.2)':'none',animation:spinning?'pulse .3s infinite':'fadeIn .5s'}}>
+            <div style={{fontSize:34,marginBottom:8}}>🏆</div>
+            <div style={{fontSize:20,fontWeight:800,color:winner.preview?'#94a3b8':'#f59e0b',transition:'color .1s'}}>{winner.member_name}</div>
+            {!winner.preview&&<><div style={{fontSize:12,color:'#64748b',marginTop:3}}>Lucky #{winner.lucky_number}</div><div style={{fontSize:28,fontWeight:800,color:'#10b981',marginTop:10}} className="mono">{fmt(winner.draw.prize_amount)}</div></>}
+          </div>}
+          <div style={{display:'flex',gap:10,justifyContent:'center'}}>
+            {!winner?.draw?<button className="btn-gold" style={{minWidth:180,justifyContent:'center',padding:'13px 28px'}} onClick={run} disabled={spinning}>{spinning?'🎲 Drawing...':'★ Run Lucky Draw'}</button>
+              :<><button className="btn-g" onClick={()=>setWinner(null)}>✕ Cancel</button><button className="btn-gold" style={{minWidth:150,justifyContent:'center'}} onClick={confirm}>✓ Confirm Winner</button></>}
+          </div>
+        </div>
+        <div className="card" style={{marginTop:16}}>
+          <div style={{fontSize:14,fontWeight:700,color:'#f1f5f9',marginBottom:14}}>🏆 Draw History</div>
+          {draws.map(d=>(
+            <div key={d.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'11px 0',borderBottom:'1px solid rgba(5,150,105,.07)'}}>
+              <div><div style={{fontSize:13,fontWeight:700,color:'#f59e0b'}}>★ {mName(d.winner_member_id)}</div><div style={{fontSize:11,color:'#64748b'}}>{gName(d.group_id)} · Month {d.month_number} · {fmtD(d.draw_date)}</div></div>
+              <div style={{fontSize:16,fontWeight:800,color:'#f59e0b'}} className="mono">{fmt(d.prize_amount)}</div>
+            </div>
+          ))}
+        </div>
+      </div>;
+    }
+
+    // ── REPORTS ────────────────────────────────────────────────────────────────
+    function Reports({payments,gName,mName,totalCol,thisMonthTotal,draws}){
+      return <div className="fade-in">
+        <div style={{marginBottom:22}}><div style={{fontSize:22,fontWeight:800,color:'#f1f5f9'}}>Reports</div><div style={{fontSize:13,color:'#64748b'}}>Analytics & exports</div></div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(165px,1fr))',gap:11,marginBottom:18}}>
+          {[['Total Collection',fmt(totalCol),'#10b981'],['This Month',fmt(thisMonthTotal),'#3b82f6'],['Total Receipts',payments.length,'#f59e0b'],['Prize Given',fmt(draws.reduce((a,d)=>a+d.prize_amount,0)),'#8b5cf6']].map(([l,v,c])=>(
+            <div key={l} style={{background:'linear-gradient(135deg,#1e293b,#162032)',border:'1px solid rgba(5,150,105,.14)',borderRadius:13,padding:15}}><div style={{fontSize:10,color:'#64748b',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',marginBottom:7}}>{l}</div><div style={{fontSize:20,fontWeight:800,color:c}} className="mono">{v}</div></div>
+          ))}
+        </div>
+        <div className="card" style={{padding:0,overflow:'hidden'}}>
+          <div style={{padding:'12px 16px',borderBottom:'1px solid rgba(5,150,105,.1)',display:'flex',gap:8}}>
+            <button className="btn-g" style={{fontSize:12,padding:'7px 12px'}} onClick={()=>alert('Export feature — connect Firebase to enable real export')}>📊 Export Excel</button>
+            <button className="btn-g" style={{fontSize:12,padding:'7px 12px'}} onClick={()=>window.print()}>📄 Print Report</button>
+          </div>
+          <div style={{overflowX:'auto'}}>
+            <table>
+              <thead><tr>{['Receipt','Member','Group','Month','Amount','Mode','Date'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+              <tbody>
+                {payments.map(p=>(
+                  <tr key={p.id} className="tr">
+                    <td className="mono"><span style={{fontSize:12,color:'#94a3b8'}}>{p.receipt_no}</span></td>
+                    <td style={{fontSize:13,fontWeight:600,color:'#f1f5f9'}}>{mName(p.member_id)}</td>
+                    <td style={{fontSize:12,color:'#94a3b8'}}>{gName(p.group_id)}</td>
+                    <td className="mono"><span style={{fontSize:12,color:'#64748b'}}>M-{p.month_number}</span></td>
+                    <td style={{fontSize:13,fontWeight:700,color:'#10b981'}} className="mono">{fmt(p.amount)}</td>
+                    <td><span className={p.payment_mode==='UPI'?'chip chip-b':'chip chip-g'} style={{fontSize:10,padding:'1px 7px'}}>{p.payment_mode}</span></td>
+                    <td style={{fontSize:11,color:'#64748b'}}>{fmtD(p.payment_date)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>;
+    }
+
+    // ── FIREBASE SETUP ─────────────────────────────────────────────────────────
+    function Setup(){
+      const [step,setStep]=useState(0);
+      const tabs=['Firebase Config','Auth OTP','Firestore CRUD','Security Rules','WhatsApp API'];
+      const code={
+        'Firebase Config':`// STEP 1: Go to console.firebase.google.com
+// Create project → SmartKittyApp
+// Project Settings → Add Web App → Copy config below
+
+import { initializeApp } from 'firebase/app';
+import { getFirestore } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",           // ← Replace this
+  authDomain: "smartkittyapp.firebaseapp.com",
+  projectId: "smartkittyapp",
+  storageBucket: "smartkittyapp.appspot.com",
+  messagingSenderId: "YOUR_ID",     // ← Replace this
+  appId: "YOUR_APP_ID"              // ← Replace this
+};
+
+export const db   = getFirestore(initializeApp(firebaseConfig));
+export const auth = getAuth();`,
+        'Auth OTP':`import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
+import { auth, db } from './firebaseConfig';
+
+// Initialize once on page load
+window.recaptchaVerifier = new RecaptchaVerifier(
+  auth, 'sign-in-button', { size: 'invisible' }
+);
+
+// Send OTP to mobile number
+export async function sendOTP(mobile) {
+  const result = await signInWithPhoneNumber(
+    auth, '+91' + mobile, window.recaptchaVerifier
+  );
+  window.confirmationResult = result;
+}
+
+// Verify OTP — returns user + role
+export async function verifyOTP(otp) {
+  const { user } = await window.confirmationResult.confirm(otp);
+  const snap = await getDoc(doc(db, 'admins', user.uid));
+  return { user, role: snap.exists() ? 'admin' : 'member' };
+}`,
+        'Firestore CRUD':`import { db } from './firebaseConfig';
+import {
+  collection, getDocs, addDoc, updateDoc,
+  doc, query, where, writeBatch, increment
+} from 'firebase/firestore';
+
+// Get all active groups
+export const getGroups = () =>
+  getDocs(query(
+    collection(db, 'kitty_groups'),
+    where('status', '==', 'Active')
+  ));
+
+// Save payment — ATOMIC (both writes succeed or both fail)
+export async function savePayment(data) {
+  const batch = writeBatch(db);
+
+  const payRef = doc(collection(db, 'payments'));
+  batch.set(payRef, data);
+
+  // Auto-update member's total_paid
+  batch.update(doc(db, 'members', data.member_id), {
+    total_paid: increment(data.amount)
+  });
+
+  await batch.commit(); // ← Atomic!
+  return payRef.id;
+}`,
+        'Security Rules':`// Firebase Console → Firestore → Rules → Paste → Publish
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/
+               admins/$(request.auth.uid));
+    }
+
+    function isUser() { return request.auth != null; }
+
+    match /kitty_groups/{id} {
+      allow read: if isUser();
+      allow write: if isAdmin();
+    }
+
+    match /members/{id} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /payments/{id} {
+      allow read, create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /draws/{id} {
+      allow read: if isUser();
+      allow write: if isAdmin();
+    }
+  }
+}`,
+        'WhatsApp API':`// Firebase Cloud Function — auto-sends WhatsApp on payment
+// File: functions/index.js
+
+const functions = require('firebase-functions');
+const admin = require('firebase-admin');
+const axios = require('axios');
+admin.initializeApp();
+
+exports.onPaymentSaved = functions.firestore
+  .document('payments/{id}')
+  .onCreate(async (snap) => {
+    const payment = snap.data();
+
+    const memberSnap = await admin.firestore()
+      .doc('members/' + payment.member_id).get();
+    const member = memberSnap.data();
+
+    // Send via WhatsApp Cloud API (Meta)
+    await axios.post(
+      'https://graph.facebook.com/v18.0/PHONE_ID/messages',
+      {
+        messaging_product: 'whatsapp',
+        to: '91' + member.mobile,
+        type: 'template',
+        template: {
+          name: 'payment_received',
+          language: { code: 'en' },
+          components: [{ type: 'body', parameters: [
+            { type: 'text', text: member.member_name },
+            { type: 'text', text: payment.amount.toString() },
+            { type: 'text', text: payment.receipt_no },
+          ]}]
+        }
+      },
+      { headers: { Authorization: 'Bearer YOUR_WHATSAPP_TOKEN' } }
+    );
+  });`,
+      };
+      const [cl,setCl]=useState([
+        {t:'Create Firebase Project',d:'console.firebase.google.com → Add Project → SmartKittyApp',done:false},
+        {t:'Enable Phone Authentication',d:'Firebase → Authentication → Sign-in method → Phone → Enable',done:false},
+        {t:'Paste Security Rules',d:'Firestore → Rules tab → Paste rules → Publish',done:false},
+        {t:'Add Firebase Config to App',d:'Project Settings → Web App → Copy config → Replace YOUR_ values',done:false},
+        {t:'Create admins collection',d:'Firestore → New collection → admins → Add your Firebase UID as document ID',done:false},
+        {t:'Test OTP Login',d:'Try login with real mobile number — you will receive real SMS',done:false},
+      ]);
+      return <div className="fade-in">
+        <div style={{marginBottom:22}}><div style={{fontSize:22,fontWeight:800,color:'#f1f5f9'}}>🔥 Firebase Setup</div><div style={{fontSize:13,color:'#64748b'}}>Copy-paste code to connect real Firebase database</div></div>
+        <div style={{background:'rgba(245,158,11,.06)',border:'1px solid rgba(245,158,11,.25)',borderRadius:14,padding:'13px 18px',marginBottom:20,display:'flex',alignItems:'center',gap:12}}>
+          <span style={{fontSize:20}}>⚡</span>
+          <div><div style={{fontSize:13,fontWeight:700,color:'#f59e0b'}}>Currently running in Demo Mode — data is not saved</div><div style={{fontSize:12,color:'#94a3b8',marginTop:2}}>Follow checklist below to connect real Firebase. All data will then be saved to cloud.</div></div>
+        </div>
+        <div className="main-grid" style={{display:'grid',gridTemplateColumns:'1fr 300px',gap:18}}>
+          <div className="card">
+            <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:18}}>
+              {tabs.map((t,i)=><button key={t} className={`tab ${step===i?'on':'off'}`} onClick={()=>setStep(i)}>{t}</button>)}
+            </div>
+            <div style={{fontSize:12,color:'#64748b',marginBottom:10}}>📋 Copy this code → Replace YOUR_ values → Paste into your project</div>
+            <div className="codeblock">{code[tabs[step]]}</div>
+            <button className="btn-p" style={{marginTop:12,fontSize:12,padding:'8px 14px'}} onClick={()=>{try{navigator.clipboard.writeText(code[tabs[step]]);alert('Code copied!');}catch(e){alert('Select the code above and press Ctrl+C to copy');}}}>📋 Copy Code</button>
+          </div>
+          <div>
+            <div className="card" style={{padding:18,marginBottom:14}}>
+              <div style={{fontSize:13,fontWeight:700,color:'#f1f5f9',marginBottom:12}}>✅ Setup Checklist</div>
+              {cl.map((item,i)=>(
+                <div key={i} style={{display:'flex',alignItems:'flex-start',gap:10,padding:'9px 0',borderBottom:i<cl.length-1?'1px solid rgba(5,150,105,.07)':'none'}}>
+                  <button onClick={()=>setCl(c=>c.map((x,j)=>j===i?{...x,done:!x.done}:x))} style={{width:20,height:20,borderRadius:6,border:`2px solid ${item.done?'#059669':'rgba(5,150,105,.3)'}`,background:item.done?'#059669':'transparent',cursor:'pointer',flexShrink:0,marginTop:1,display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:11,fontWeight:700,transition:'all .2s'}}>{item.done?'✓':''}</button>
+                  <div><div style={{fontSize:12,fontWeight:600,color:item.done?'#64748b':'#f1f5f9',textDecoration:item.done?'line-through':'none'}}>{i+1}. {item.t}</div><div style={{fontSize:11,color:'#64748b',marginTop:2,lineHeight:1.5}}>{item.d}</div></div>
+                </div>
+              ))}
+              <div style={{marginTop:12}}>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:11,color:'#64748b',marginBottom:5}}><span>Progress</span><span>{cl.filter(c=>c.done).length}/{cl.length}</span></div>
+                <div className="pb"><div className="pf" style={{width:`${(cl.filter(c=>c.done).length/cl.length)*100}%`}}/></div>
+              </div>
+            </div>
+            <div className="card" style={{padding:18}}>
+              <div style={{fontSize:13,fontWeight:700,color:'#f1f5f9',marginBottom:12}}>🌐 Deploy Your App</div>
+              {[['Netlify (Easiest)','netlify.com/drop','Drag & drop your build folder','#10b981'],['Vercel (Free)','vercel.com','Connect GitHub → auto deploy','#3b82f6'],['Firebase Hosting','firebase.google.com','Same project, free hosting','#f59e0b']].map(([n,u,d,c])=>(
+                <div key={n} style={{padding:'9px 0',borderBottom:'1px solid rgba(5,150,105,.07)'}}>
+                  <div style={{fontSize:12,fontWeight:700,color:c}}>{n}</div>
+                  <div style={{fontSize:11,color:'#64748b',marginTop:1}} className="mono">{u}</div>
+                  <div style={{fontSize:11,color:'#94a3b8',marginTop:1}}>{d}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>;
+    }
+
+    // ── MODALS ─────────────────────────────────────────────────────────────────
+    function AddGroupModal({setGroups,setModal,showToast}){
+      const [f,setF]=useState({group_name:'',kitty_amount:'',emi_amount:'',start_date:'',total_months:'',draw_week:'2',draw_day:'Sunday',scheme_type:'Gold Scheme'});
+      const save=()=>{
+        if(!f.group_name||!f.kitty_amount){showToast('Fill required fields','error');return;}
+        setGroups(g=>[...g,{...f,id:`g${Date.now()}`,kitty_amount:Number(f.kitty_amount),emi_amount:Number(f.emi_amount),total_months:Number(f.total_months),draw_week:Number(f.draw_week),status:'Active',members_count:0}]);
+        showToast('Group created!');setModal(null);
+      };
+      return <div className="mb">
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:20}}><div style={{fontSize:16,fontWeight:700,color:'#f1f5f9'}}>New Kitty Group</div><button className="btn-g" style={{padding:'5px 10px'}} onClick={()=>setModal(null)}>✕</button></div>
+        <div style={{display:'grid',gap:11}}>
+          {[['Group Name *','group_name','text','e.g. Gold Kitty A'],['Kitty Amount ₹ *','kitty_amount','number','e.g. 50000'],['Monthly EMI ₹','emi_amount','number','e.g. 1000'],['Start Date','start_date','date',''],['Total Months','total_months','number','e.g. 50']].map(([l,k,t,ph])=>(
+            <div key={k}><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:6}}>{l}</label><input className="inp" type={t} placeholder={ph} value={f[k]} onChange={e=>setF(x=>({...x,[k]:e.target.value}))}/></div>
+          ))}
+          <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:6}}>Draw Day</label>
+            <select className="sel" value={f.draw_day} onChange={e=>setF(x=>({...x,draw_day:e.target.value}))}>{['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(d=><option key={d}>{d}</option>)}</select>
+          </div>
+        </div>
+        <div style={{display:'flex',gap:8,marginTop:18}}><button className="btn-g" style={{flex:1,justifyContent:'center'}} onClick={()=>setModal(null)}>Cancel</button><button className="btn-p" style={{flex:2,justifyContent:'center'}} onClick={save}>✓ Create Group</button></div>
+      </div>;
+    }
+
+    function AddMemberModal({groups,setMembers,setModal,showToast}){
+      const [f,setF]=useState({member_name:'',mobile:'',address:'',lucky_number:'',group_id:'',join_date:today()});
+      const save=()=>{
+        if(!f.member_name||!f.mobile||!f.group_id){showToast('Fill required fields','error');return;}
+        setMembers(m=>[...m,{...f,id:`m${Date.now()}`,lucky_number:Number(f.lucky_number),total_paid:0,status:'Active'}]);
+        showToast('Member added!');setModal(null);
+      };
+      return <div className="mb">
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:20}}><div style={{fontSize:16,fontWeight:700,color:'#f1f5f9'}}>Add New Member</div><button className="btn-g" style={{padding:'5px 10px'}} onClick={()=>setModal(null)}>✕</button></div>
+        <div style={{display:'grid',gap:11}}>
+          {[['Member Name *','member_name','text','Full name'],['Mobile *','mobile','tel','10-digit'],['Address','address','text','Area, City'],['Lucky Number','lucky_number','number','e.g. 7']].map(([l,k,t,ph])=>(
+            <div key={k}><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:6}}>{l}</label><input className="inp" type={t} placeholder={ph} value={f[k]} onChange={e=>setF(x=>({...x,[k]:e.target.value}))}/></div>
+          ))}
+          <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:6}}>Assign Group *</label>
+            <select className="sel" value={f.group_id} onChange={e=>setF(x=>({...x,group_id:e.target.value}))}><option value="">— Select —</option>{groups.filter(g=>g.status==='Active').map(g=><option key={g.id} value={g.id}>{g.group_name}</option>)}</select>
+          </div>
+          <div><label style={{fontSize:11,color:'#94a3b8',fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',display:'block',marginBottom:6}}>Join Date</label><input className="inp" type="date" value={f.join_date} onChange={e=>setF(x=>({...x,join_date:e.target.value}))}/></div>
+        </div>
+        <div style={{display:'flex',gap:8,marginTop:18}}><button className="btn-g" style={{flex:1,justifyContent:'center'}} onClick={()=>setModal(null)}>Cancel</button><button className="btn-p" style={{flex:2,justifyContent:'center'}} onClick={save}>✓ Add Member</button></div>
+      </div>;
+    }
+
+    function LedgerModal({member,payments,gName,setModal}){
+      const mp=payments.filter(p=>p.member_id===member.id);
+      return <div className="mb" style={{maxWidth:500}}>
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:18}}><div style={{fontSize:16,fontWeight:700,color:'#f1f5f9'}}>Member Ledger</div><button className="btn-g" style={{padding:'5px 10px'}} onClick={()=>setModal(null)}>✕</button></div>
+        <div style={{background:'rgba(5,150,105,.06)',border:'1px solid rgba(5,150,105,.14)',borderRadius:12,padding:13,marginBottom:16}}>
+          <div style={{fontSize:15,fontWeight:700,color:'#f1f5f9'}}>{member.member_name}</div>
+          <div style={{fontSize:12,color:'#64748b',marginTop:3}}>Lucky #{member.lucky_number} · {gName(member.group_id)} · 📞 {member.mobile}</div>
+          <div style={{display:'flex',gap:16,marginTop:10}}>
+            <div><div style={{fontSize:10,color:'#64748b',fontWeight:700}}>TOTAL PAID</div><div style={{fontSize:18,fontWeight:800,color:'#10b981'}} className="mono">{fmt(member.total_paid)}</div></div>
+            <div><div style={{fontSize:10,color:'#64748b',fontWeight:700}}>PAYMENTS</div><div style={{fontSize:18,fontWeight:800,color:'#f1f5f9'}}>{mp.length}</div></div>
+          </div>
+        </div>
+        <div style={{maxHeight:270,overflowY:'auto'}}>
+          {mp.length===0?<div style={{textAlign:'center',color:'#64748b',padding:24}}>No payments recorded</div>:mp.map(p=>(
+            <div key={p.id} style={{display:'flex',justifyContent:'space-between',padding:'10px 0',borderBottom:'1px solid rgba(5,150,105,.07)'}}>
+              <div><span className="mono" style={{fontSize:11,color:'#64748b'}}>{p.receipt_no}</span><div style={{fontSize:12,color:'#94a3b8'}}>Month {p.month_number} · {fmtD(p.payment_date)}</div>{p.remarks&&<div style={{fontSize:11,color:'#64748b'}}>{p.remarks}</div>}</div>
+              <div style={{textAlign:'right'}}><div style={{fontSize:13,fontWeight:700,color:'#10b981'}} className="mono">{fmt(p.amount)}</div><div style={{fontSize:11,color:'#64748b'}}>{p.payment_mode}</div></div>
+            </div>
+          ))}
+        </div>
+        <button className="btn-g" style={{width:'100%',justifyContent:'center',marginTop:14}} onClick={()=>window.print()}>📄 Print Ledger</button>
+      </div>;
+    }
+
+    // ── Render ─────────────────────────────────────────────────────────────────
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
